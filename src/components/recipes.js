@@ -1,30 +1,56 @@
 import { View, Text, Pressable, Image, StyleSheet, FlatList, TouchableOpacity } from "react-native";
 import React from "react";
-import {widthPercentageToDP as wp, heightPercentageToDP as hp,} from "react-native-responsive-screen";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp, } from "react-native-responsive-screen";
 import { useNavigation } from "@react-navigation/native";
 
 export default function Recipe({ categories, foods }) {
   const navigation = useNavigation();
 
-  const renderItem = ({ item, index }) => (
-<ArticleCard item={item} index={index} navigation={navigation} />
+  const renderItem = ({ recipe, index }) => (
+    <ArticleCard recipe={recipe} index={index} navigation={navigation} />
   );
 
   return (
     <View style={styles.container}>
       <View testID="recipesDisplay">
-            
+        <FlatList
+          data={foods}
+          numColumns={2}
+          keyExtractor={(item) => item.idFood}
+          renderItem={({ item, index }) => (
+            <ArticleCard recipe={item} index={index} navigation={navigation} />
+          )}
+        />
+
       </View>
     </View>
   );
 }
 
-const ArticleCard = ({ item, index, navigation }) => {
+const ArticleCard = ({ recipe, index, navigation }) => {
+  console.log({ "ArticleItem": recipe });
   return (
     <View
-      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15}]} testID="articleDisplay"
+      style={[styles.cardContainer, { paddingLeft: 20, paddingRight: 15 }]} testID="articleDisplay"
     >
-   
+      <TouchableOpacity
+        activeOpacity={0.8}
+        style={styles.card}
+        onPress={() => navigation.navigate("RecipeDetail", { recipe })}
+      >
+        {/* Recipe Image */}
+        <Image source={{ uri: recipe.recipeImage }} style={styles.image} />
+
+        {/* Recipe Info */}
+        <View style={styles.cardContent}>
+          <Text style={styles.titleText} numberOfLines={1}>
+            {recipe.recipeName}
+          </Text>
+          <Text style={styles.descText} numberOfLines={2}>
+            Delicious {recipe.recipeName} recipe — tap to learn how to make it!
+          </Text>
+        </View>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -50,7 +76,7 @@ const styles = StyleSheet.create({
   },
   articleImage: {
     width: "100%",
-   
+
     borderRadius: 35,
     backgroundColor: "rgba(0, 0, 0, 0.05)", // bg-black/5
   },
@@ -69,5 +95,38 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: "space-between", // Align columns evenly
+  },
+
+
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    marginBottom: 15,
+    width: wp(44), // Responsive width (~2 cards per row)
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    overflow: "hidden",
+  },
+  image: {
+    width: "100%",
+    height: hp(15),
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  cardContent: {
+    padding: 8,
+  },
+  titleText: {
+    fontSize: hp(1.8),
+    fontWeight: "600",
+    color: "#333",
+  },
+  descText: {
+    fontSize: hp(1.5),
+    color: "#666",
+    marginTop: 2,
   },
 });

@@ -8,6 +8,8 @@ import {
 } from "react-native-responsive-screen";
 import Categories from "../components/categories";
 import FoodItems from "../components/recipes";
+import { ActivityIndicator, FlatList } from "react-native-web";
+import Recipe from "../components/recipes";
 
 export default function HomeScreen() {
   const [activeCategory, setActiveCategory] = useState("Chicken");
@@ -696,14 +698,45 @@ export default function HomeScreen() {
     },
   ]);
 
-  const handleChangeCategory = (category) => {
-    setActiveCategory(category);
-  };
-
   // Filter foods by active category during rendering
   const filteredfoods = allFood.filter(
     (food) => food.category === activeCategory
   );
+
+  const [loading, setLoading] = useState(false);
+
+  const [recipesLoading, setRecipesLoading] = useState(false);
+  // Example: Fetching category data from an API
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     try {
+  //       const response = await fetch(
+  //         "https://www.themealdb.com/api/json/v1/1/categories.php"
+  //       );
+  //       const data = await response.json();
+  //       setCategories(data.categories || []);
+  //       setActiveCategory(data.categories?.[0]?.strCategory || "");
+  //     } catch (error) {
+  //       console.error("Error fetching categories:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchCategories();
+  // }, []);
+
+
+  const handleChangeCategory = (category) => {
+    setActiveCategory(category);
+  };
+
+ if (loading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#F59E0B" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -729,11 +762,41 @@ export default function HomeScreen() {
         </View>
 
         <View testID="categoryList">
-       
+       {/* <Categories /> */}
+
+{/* Render Categories inside FlatList */}
+      <FlatList
+        data={[{ key: "categories" }]} // FlatList expects data array
+        renderItem={() => (
+          <Categories
+            categories={categories}
+            activeCategory={activeCategory}
+            handleChangeCategory={handleChangeCategory}
+          />
+        )}
+        keyExtractor={(item) => item.key}
+        showsVerticalScrollIndicator={false}
+      />
+
+
         </View>
 
         <View testID="foodList">
-
+{/* <FlatList
+        data={[{ key: "allFood" }]} // FlatList expects data array
+        renderItem={() => (
+          <Recipe
+            categories={categories}
+            foods={allFood}
+          />
+        )}
+        keyExtractor={(item) => item.key}
+        showsVerticalScrollIndicator={false}
+      /> */}
+      <Recipe
+            categories={categories}
+            foods={allFood}
+          />
           </View>
       </ScrollView>
     </View>
